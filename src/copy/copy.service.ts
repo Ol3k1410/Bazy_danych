@@ -71,7 +71,9 @@ export class CopyService {
     });
 
     if (!copy) {
-      throw new NotFoundException(`Egzemplarz o ID ${id} nie został znaleziony`);
+      throw new NotFoundException(
+        `Egzemplarz o ID ${id} nie został znaleziony`,
+      );
     }
 
     return copy;

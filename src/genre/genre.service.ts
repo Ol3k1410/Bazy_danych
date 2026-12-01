@@ -1,7 +1,7 @@
 import {
-    Injectable,
-    NotFoundException,
-    ConflictException,
+  Injectable,
+  NotFoundException,
+  ConflictException,
 } from '@nestjs/common';
 
 import { Prisma } from '@prisma/client';
@@ -11,74 +11,72 @@ import { UpdateGenreDto } from './dto/update-genre.dto';
 
 @Injectable()
 export class GenreService {
-    constructor(private readonly prisma: DatabaseService) {}
+  constructor(private readonly prisma: DatabaseService) {}
 
-    async findAll(search?: string) {
-        return this.prisma.genre.findMany({
-            where: search
-                ? {
-                    name: {
-                        contains: search,
-                        mode: 'insensitive',
-                    },
-                }
-                : undefined,
-            orderBy: { name: 'asc' },
-        });
-    }
-
-    async findOne(id: number) {
-        const genre = await this.prisma.genre.findUnique({
-            where: { id },
-            include: {
-                releases: {
-                    include: {
-                        release: true,
-                    },
-                },
+  async findAll(search?: string) {
+    return this.prisma.genre.findMany({
+      where: search
+        ? {
+            name: {
+              contains: search,
+              mode: 'insensitive',
             },
-        });
+          }
+        : undefined,
+      orderBy: { name: 'asc' },
+    });
+  }
 
-        if (!genre) {
-            throw new NotFoundException(`Gatunek o ID ${id} nie został znaleziony`);
-        }
+  async findOne(id: number) {
+    const genre = await this.prisma.genre.findUnique({
+      where: { id },
+      include: {
+        releases: {
+          include: {
+            release: true,
+          },
+        },
+      },
+    });
 
-        return genre;
+    if (!genre) {
+      throw new NotFoundException(`Gatunek o ID ${id} nie został znaleziony`);
     }
 
-   async create(dto: CreateGenreDto) {
+    return genre;
+  }
+
+  async create(dto: CreateGenreDto) {
     try {
-        return await this.prisma.genre.create({
-            data: dto,
-        });
+      return await this.prisma.genre.create({
+        data: dto,
+      });
     } catch (error) {
-        if (
-            error instanceof Prisma.PrismaClientKnownRequestError &&
-            error.code === 'P2002'
-        ) {
-            throw new ConflictException(
-                'Gatunek o takiej nazwie już istnieje',
-            );
-        }
+      if (
+        error instanceof Prisma.PrismaClientKnownRequestError &&
+        error.code === 'P2002'
+      ) {
+        throw new ConflictException('Gatunek o takiej nazwie już istnieje');
+      }
 
-        throw error;
+      throw error;
     }
-}
+  }
 
-    async update(id: number, dto: UpdateGenreDto) {
-        await this.findOne(id);
+  async update(id: number, dto: UpdateGenreDto) {
+    await this.findOne(id);
 
-        return this.prisma.genre.update({
-            where: { id },
-            data: dto,
-        });
-    }
+    return this.prisma.genre.update({
+      where: { id },
+      data: dto,
+    });
+  }
 
-    async remove(id: number) {
-        await this.findOne(id);
+  async remove(id: number) {
+    await this.findOne(id);
 
-        return this.prisma.genre.delete({
-            where: { id },
-        });
-    }
+    return this.prisma.genre.delete({
+      where: { id },
+    });
+  }
 }

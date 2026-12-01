@@ -8,7 +8,13 @@ import { CopyModule } from './copy/copy.module';
 import { RentalModule } from './rental/rental.module';
 
 @Module({
-  imports: [DatabaseModule, ArtistModule, GenreModule, CopyModule, RentalModule],
+  imports: [
+    DatabaseModule,
+    ArtistModule,
+    GenreModule,
+    CopyModule,
+    RentalModule,
+  ],
   controllers: [AppController],
   providers: [AppService],
 })

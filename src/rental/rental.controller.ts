@@ -18,10 +18,21 @@ export class RentalController {
   constructor(private readonly rentalService: RentalService) {}
 
   @Post()
-  @ApiOperation({ summary: 'Rejestracja nowego wypożyczenia (transakcja atomowa)' })
-  @ApiResponse({ status: 201, description: 'Wypożyczenie zarejestrowane, status płyt zmieniony na RENTED' })
-  @ApiResponse({ status: 404, description: 'Klient, pracownik lub egzemplarz nie istnieje' })
-  @ApiResponse({ status: 409, description: 'Wybrany egzemplarz jest już wypożyczony' })
+  @ApiOperation({
+    summary: 'Rejestracja nowego wypożyczenia (transakcja atomowa)',
+  })
+  @ApiResponse({
+    status: 201,
+    description: 'Wypożyczenie zarejestrowane, status płyt zmieniony na RENTED',
+  })
+  @ApiResponse({
+    status: 404,
+    description: 'Klient, pracownik lub egzemplarz nie istnieje',
+  })
+  @ApiResponse({
+    status: 409,
+    description: 'Wybrany egzemplarz jest już wypożyczony',
+  })
   create(@Body() dto: CreateRentalDto) {
     return this.rentalService.create(dto);
   }
@@ -33,24 +44,32 @@ export class RentalController {
   }
 
   @Get('overdue')
-  @ApiOperation({ summary: 'Raport przetrzymanych wypożyczeń wraz z wyliczoną karą' })
+  @ApiOperation({
+    summary: 'Raport przetrzymanych wypożyczeń wraz z wyliczoną karą',
+  })
   getOverdue() {
     return this.rentalService.getOverdue();
   }
 
   @Get('client-stats')
-  @ApiOperation({ summary: 'Statystyki wypożyczeń i naliczonych kar dla klientów' })
+  @ApiOperation({
+    summary: 'Statystyki wypożyczeń i naliczonych kar dla klientów',
+  })
   getClientStats() {
     return this.rentalService.getClientStats();
   }
 
   @Patch(':id/return')
-  @ApiOperation({ summary: 'Rejestracja zwrotu płyty (lub całego wypożyczenia) z naliczeniem kary' })
+  @ApiOperation({
+    summary:
+      'Rejestracja zwrotu płyty (lub całego wypożyczenia) z naliczeniem kary',
+  })
   @ApiQuery({
     name: 'copyId',
     required: false,
     type: Number,
-    description: 'Opcjonalne ID konkretnego egzemplarza (jeśli brak, zwraca wszystkie z wypożyczenia)',
+    description:
+      'Opcjonalne ID konkretnego egzemplarza (jeśli brak, zwraca wszystkie z wypożyczenia)',
   })
   @ApiResponse({ status: 200, description: 'Zwrot zarejestrowany' })
   @ApiResponse({ status: 404, description: 'Wypożyczenie nie istnieje' })

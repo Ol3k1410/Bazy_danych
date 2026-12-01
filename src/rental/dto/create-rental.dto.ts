@@ -14,7 +14,10 @@ export class CreateRentalDto {
   @IsNotEmpty()
   clientId: number;
 
-  @ApiProperty({ example: 2, description: 'ID pracownika rejestrującego wypożyczenie' })
+  @ApiProperty({
+    example: 2,
+    description: 'ID pracownika rejestrującego wypożyczenie',
+  })
   @IsInt()
   @IsNotEmpty()
   employeeId: number;

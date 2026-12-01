@@ -29,7 +29,9 @@ export class RentalService {
         throw new NotFoundException(`Klient o ID ${dto.clientId} nie istnieje`);
       }
       if (!employee) {
-        throw new NotFoundException(`Pracownik o ID ${dto.employeeId} nie istnieje`);
+        throw new NotFoundException(
+          `Pracownik o ID ${dto.employeeId} nie istnieje`,
+        );
       }
 
       // 2. Pobranie egzemplarzy i weryfikacja dostępności
@@ -38,10 +40,14 @@ export class RentalService {
       });
 
       if (copies.length !== dto.copyIds.length) {
-        throw new NotFoundException('Jeden lub więcej podanych egzemplarzy nie istnieje');
+        throw new NotFoundException(
+          'Jeden lub więcej podanych egzemplarzy nie istnieje',
+        );
       }
 
-      const unavailable = copies.filter((c) => c.status !== CopyStatus.AVAILABLE);
+      const unavailable = copies.filter(
+        (c) => c.status !== CopyStatus.AVAILABLE,
+      );
       if (unavailable.length > 0) {
         const ids = unavailable.map((c) => c.id).join(', ');
         throw new ConflictException(
@@ -64,7 +70,9 @@ export class RentalService {
           },
         },
         include: {
-          client: { select: { id: true, firstName: true, lastName: true, email: true } },
+          client: {
+            select: { id: true, firstName: true, lastName: true, email: true },
+          },
           employee: { select: { id: true, firstName: true, lastName: true } },
           items: {
             include: {
@@ -87,7 +95,9 @@ export class RentalService {
   async findAll() {
     return this.prisma.rental.findMany({
       include: {
-        client: { select: { id: true, firstName: true, lastName: true, email: true } },
+        client: {
+          select: { id: true, firstName: true, lastName: true, email: true },
+        },
         employee: { select: { id: true, firstName: true, lastName: true } },
         items: {
           include: {
@@ -108,13 +118,16 @@ export class RentalService {
       });
 
       if (!rental) {
-        throw new NotFoundException(`Wypożyczenie o ID ${rentalId} nie istnieje`);
+        throw new NotFoundException(
+          `Wypożyczenie o ID ${rentalId} nie istnieje`,
+        );
       }
 
       // Wybieramy pozycje do zwrotu (konkretną płytę albo wszystkie jeszcze niezwrócone)
       const itemsToReturn = rental.items.filter(
         (item) =>
-          item.returnDate === null && (copyId === undefined || item.copyId === copyId),
+          item.returnDate === null &&
+          (copyId === undefined || item.copyId === copyId),
       );
 
       if (itemsToReturn.length === 0) {
@@ -158,7 +171,8 @@ export class RentalService {
       const updatedRental = await tx.rental.update({
         where: { id: rentalId },
         data: {
-          status: remainingUnreturned === 0 ? RentalStatus.RETURNED : rental.status,
+          status:
+            remainingUnreturned === 0 ? RentalStatus.RETURNED : rental.status,
         },
         include: {
           items: {

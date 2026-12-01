@@ -9,19 +9,21 @@ async function bootstrap() {
   app.enableCors();
 
   app.useGlobalPipes(
-      new ValidationPipe({
-        whitelist: true,
-        forbidNonWhitelisted: true,
-        transform: true,
-      }),
+    new ValidationPipe({
+      whitelist: true,
+      forbidNonWhitelisted: true,
+      transform: true,
+    }),
   );
 
   const config = new DocumentBuilder()
-      .setTitle('Wypożyczalnia Płyt Muzycznych API')
-      .setDescription('System do zarządzania katalogiem wydań muzycznych, nośnikami i wypożyczeniami')
-      .setVersion('1.0')
-      .addBearerAuth()
-      .build();
+    .setTitle('Wypożyczalnia Płyt Muzycznych API')
+    .setDescription(
+      'System do zarządzania katalogiem wydań muzycznych, nośnikami i wypożyczeniami',
+    )
+    .setVersion('1.0')
+    .addBearerAuth()
+    .build();
 
   const document = SwaggerModule.createDocument(app, config);
   SwaggerModule.setup('api', app, document);
