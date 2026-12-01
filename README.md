@@ -1,98 +1,76 @@
-<p align="center">
-  <a href="http://nestjs.com/" target="blank"><img src="https://nestjs.com/img/logo-small.svg" width="120" alt="Nest Logo" /></a>
-</p>
+# System Wypożyczalni Płyt Muzycznych — Backend API
 
-[circleci-image]: https://img.shields.io/circleci/build/github/nestjs/nest/master?token=abc123def456
-[circleci-url]: https://circleci.com/gh/nestjs/nest
+Aplikacja serwerowa do zarządzania wypożyczalnią fizycznych nośników muzycznych (CD, winyle, kasety) polskich wykonawców. System obsługuje katalog wydań, ewidencję egzemplarzy w magazynie, transakcyjną rejestrację wypożyczeń i zwrotów wraz z naliczaniem kar oraz raportowanie zaległości.
 
-  <p align="center">A progressive <a href="http://nodejs.org" target="_blank">Node.js</a> framework for building efficient and scalable server-side applications.</p>
-    <p align="center">
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/v/@nestjs/core.svg" alt="NPM Version" /></a>
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/l/@nestjs/core.svg" alt="Package License" /></a>
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/dm/@nestjs/common.svg" alt="NPM Downloads" /></a>
-<a href="https://circleci.com/gh/nestjs/nest" target="_blank"><img src="https://img.shields.io/circleci/build/github/nestjs/nest/master" alt="CircleCI" /></a>
-<a href="https://discord.gg/G7Qnnhy" target="_blank"><img src="https://img.shields.io/badge/discord-online-brightgreen.svg" alt="Discord"/></a>
-<a href="https://opencollective.com/nest#backer" target="_blank"><img src="https://opencollective.com/nest/backers/badge.svg" alt="Backers on Open Collective" /></a>
-<a href="https://opencollective.com/nest#sponsor" target="_blank"><img src="https://opencollective.com/nest/sponsors/badge.svg" alt="Sponsors on Open Collective" /></a>
-  <a href="https://paypal.me/kamilmysliwiec" target="_blank"><img src="https://img.shields.io/badge/Donate-PayPal-ff3f59.svg" alt="Donate us"/></a>
-    <a href="https://opencollective.com/nest#sponsor"  target="_blank"><img src="https://img.shields.io/badge/Support%20us-Open%20Collective-41B883.svg" alt="Support us"></a>
-  <a href="https://twitter.com/nestframework" target="_blank"><img src="https://img.shields.io/twitter/follow/nestframework.svg?style=social&label=Follow" alt="Follow us on Twitter"></a>
-</p>
-  <!--[![Backers on Open Collective](https://opencollective.com/nest/backers/badge.svg)](https://opencollective.com/nest#backer)
-  [![Sponsors on Open Collective](https://opencollective.com/nest/sponsors/badge.svg)](https://opencollective.com/nest#sponsor)-->
+## Technologie
+* **Backend:** Node.js, TypeScript, NestJS
+* **Baza danych:** PostgreSQL 16
+* **ORM:** Prisma ORM
+* **Autoryzacja:** Passport.js (JWT, bcrypt), RBAC (`CLIENT`, `EMPLOYEE`, `ADMIN`)
+* **Dokumentacja API:** Swagger UI (`@nestjs/swagger`)
 
-## Description
+---
 
-[Nest](https://github.com/nestjs/nest) framework TypeScript starter repository.
+## Instrukcja uruchomienia lokalnego
 
-## Project setup
-
+### 1. Instalacja zależności
 ```bash
-$ npm install
+npm install
 ```
 
-## Compile and run the project
-
-```bash
-# development
-$ npm run start
-
-# watch mode
-$ npm run start:dev
-
-# production mode
-$ npm run start:prod
+### 2. Konfiguracja zmiennych środowiskowych
+Utwórz plik `.env` w głównym katalogu projektu na podstawie pliku `.env.example` i uzupełnij dane połączenia z bazą PostgreSQL oraz klucz JWT:
+```env
+DATABASE_URL="postgresql://USER:PASSWORD@localhost:5432/NAZWA_BAZY?schema=public"
+JWT_SECRET="twoj_tajny_klucz"
 ```
 
-## Run tests
-
+### 3. Migracje bazy danych i generowanie klienta Prisma
 ```bash
-# unit tests
-$ npm run test
-
-# e2e tests
-$ npm run test:e2e
-
-# test coverage
-$ npm run test:cov
+npx prisma migrate dev
+npx prisma generate
 ```
 
-## Deployment
-
-When you're ready to deploy your NestJS application to production, there are some key steps you can take to ensure it runs as efficiently as possible. Check out the [deployment documentation](https://docs.nestjs.com/deployment) for more information.
-
-If you are looking for a cloud-based platform to deploy your NestJS application, check out [Mau](https://mau.nestjs.com), our official platform for deploying NestJS applications on AWS. Mau makes deployment straightforward and fast, requiring just a few simple steps:
-
+### 4. Uruchomienie serwera
 ```bash
-$ npm install -g @nestjs/mau
-$ mau deploy
+# Tryb deweloperski (watch mode)
+npm run start:dev
 ```
 
-With Mau, you can deploy your application in just a few clicks, allowing you to focus on building features rather than managing infrastructure.
+Po uruchomieniu aplikacji dokumentacja interaktywna **Swagger UI** jest dostępna pod adresem:
+`http://localhost:80/api` (lub odpowiedni port skonfigurowany w `.env`).
 
-## Resources
+---
 
-Check out a few resources that may come in handy when working with NestJS:
+## Dokumentacja Endpointów API
 
-- Visit the [NestJS Documentation](https://docs.nestjs.com) to learn more about the framework.
-- For questions and support, please visit our [Discord channel](https://discord.gg/G7Qnnhy).
-- To dive deeper and get more hands-on experience, check out our official video [courses](https://courses.nestjs.com/).
-- Deploy your application to AWS with the help of [NestJS Mau](https://mau.nestjs.com) in just a few clicks.
-- Visualize your application graph and interact with the NestJS application in real-time using [NestJS Devtools](https://devtools.nestjs.com).
-- Need help with your project (part-time to full-time)? Check out our official [enterprise support](https://enterprise.nestjs.com).
-- To stay in the loop and get updates, follow us on [X](https://x.com/nestframework) and [LinkedIn](https://linkedin.com/company/nestjs).
-- Looking for a job, or have a job to offer? Check out our official [Jobs board](https://jobs.nestjs.com).
+### 1. Gatunki muzyczne (`GenreModule`)
 
-## Support
+| Metoda | Endpoint | Opis | Wymagana rola |
+| :--- | :--- | :--- | :--- |
+| `GET` | `/genres` | Pobranie listy wszystkich gatunków muzycznych | Publiczny |
+| `GET` | `/genres/:id` | Pobranie szczegółów wybranego gatunku po ID | Publiczny |
+| `POST` | `/genres` | Dodanie nowego gatunku (z obsługą błędu `409 Conflict` przy duplikacie) | `ADMIN` |
+| `PATCH` | `/genres/:id` | Aktualizacja nazwy gatunku | `ADMIN` |
+| `DELETE` | `/genres/:id` | Usunięcie gatunku z bazy | `ADMIN` |
 
-Nest is an MIT-licensed open source project. It can grow thanks to the sponsors and support by the amazing backers. If you'd like to join them, please [read more here](https://docs.nestjs.com/support).
+### 2. Magazyn fizycznych nośników (`CopyModule`)
 
-## Stay in touch
+| Metoda | Endpoint | Opis | Wymagana rola |
+| :--- | :--- | :--- | :--- |
+| `GET` | `/copies` | Pobranie listy wszystkich egzemplarzy płyt w magazynie | Publiczny |
+| `GET` | `/copies/barcode/:barcode` | Wyszukanie konkretnego egzemplarza po kodzie kreskowym (obsługa skanera) | `EMPLOYEE`, `ADMIN` |
+| `GET` | `/copies/:id` | Pobranie szczegółów egzemplarza po ID | Publiczny |
+| `POST` | `/copies` | Dodanie nowego fizycznego nośnika (`CD`, `VINYL`, `CASSETTE`) | `ADMIN` |
+| `PATCH` | `/copies/:id` | Zmiana statusu (`AVAILABLE`, `RENTED`, `MAINTENANCE`) lub stanu zużycia (`MINT`, `GOOD`, `WORN`, `DAMAGED`) | `EMPLOYEE`, `ADMIN` |
+| `DELETE` | `/copies/:id` | Usunięcie egzemplarza z magazynu | `ADMIN` |
 
-- Author - [Kamil Myśliwiec](https://twitter.com/kammysliwiec)
-- Website - [https://nestjs.com](https://nestjs.com/)
-- Twitter - [@nestframework](https://twitter.com/nestframework)
+### 3. Wypożyczenia, zwroty i raporty (`RentalModule`)
 
-## License
-
-Nest is [MIT licensed](https://github.com/nestjs/nest/blob/master/LICENSE).
+| Metoda | Endpoint | Opis | Wymagana rola |
+| :--- | :--- | :--- | :--- |
+| `POST` | `/rentals` | Rejestracja nowego wypożyczenia (atomowa transakcja `prisma.$transaction`: utworzenie `Rentals`, `Rental_Items` oraz zmiana statusu kopii na `RENTED`) | `EMPLOYEE`, `ADMIN` |
+| `GET` | `/rentals` | Lista wszystkich zarejestrowanych wypożyczeń wraz z pozycjami | `EMPLOYEE`, `ADMIN` |
+| `PATCH` | `/rentals/:id/return` | Rejestracja zwrotu nośnika (opcjonalny parametr `?copyId=...`), przywrócenie statusu `AVAILABLE` oraz wyliczenie kary (`dni_opóźnienia * 2.00 PLN`) | `EMPLOYEE`, `ADMIN` |
+| `GET` | `/rentals/overdue` | Raport SQL: lista przetrzymanych wypożyczeń wraz z wyliczoną bieżącą karą | `EMPLOYEE`, `ADMIN` |
+| `GET` | `/rentals/client-stats` | Raport SQL: podsumowanie aktywności klientów (`CLIENT`) — liczba wypożyczeń i suma naliczonych kar | `EMPLOYEE`, `ADMIN` |
