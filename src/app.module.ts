@@ -6,6 +6,8 @@ import { ArtistModule } from './artist/artist.module';
 import { GenreModule } from './genre/genre.module';
 import { CopyModule } from './copy/copy.module';
 import { RentalModule } from './rental/rental.module';
+import { UserModule } from './user/user.module';
+import { AuthModule } from './auth/auth.module';
 
 @Module({
   imports: [
@@ -14,6 +16,8 @@ import { RentalModule } from './rental/rental.module';
     GenreModule,
     CopyModule,
     RentalModule,
+    UserModule,
+    AuthModule,
   ],
   controllers: [AppController],
   providers: [AppService],
