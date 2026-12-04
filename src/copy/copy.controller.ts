@@ -7,9 +7,18 @@ import {
   ParseIntPipe,
   Patch,
   Post,
+  UseGuards,
 } from '@nestjs/common';
-import { ApiOperation, ApiResponse, ApiTags } from '@nestjs/swagger';
-import { CopyService } from './copy.service';
+import {
+  ApiBearerAuth,
+  ApiOperation,
+  ApiResponse,
+  ApiTags
+} from '@nestjs/swagger';
+import { Role } from '@prisma/client';
+import { Roles } from '../auth/decorators/roles.decorator';
+import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
+import { RolesGuard } from '../auth/guards/roles.guard';import { CopyService } from './copy.service';
 import { CreateCopyDto } from './dto/create-copy.dto';
 import { UpdateCopyDto } from './dto/update-copy.dto';
 
@@ -19,6 +28,9 @@ export class CopyController {
   constructor(private readonly copyService: CopyService) {}
 
   @Post()
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles(Role.ADMIN)
+  @ApiBearerAuth()
   @ApiOperation({
     summary: 'Dodawanie nowego fizycznego egzemplarza do magazynu',
   })
@@ -41,6 +53,9 @@ export class CopyController {
   }
 
   @Get('barcode/:barcode')
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles(Role.EMPLOYEE, Role.ADMIN)
+  @ApiBearerAuth()
   @ApiOperation({
     summary: 'Wyszukiwanie egzemplarza po kodzie kreskowym (skaner)',
   })
@@ -60,6 +75,9 @@ export class CopyController {
   }
 
   @Patch(':id')
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles(Role.EMPLOYEE, Role.ADMIN)
+  @ApiBearerAuth()
   @ApiOperation({
     summary: 'Aktualizacja danych, statusu lub stanu zużycia egzemplarza',
   })
@@ -69,6 +87,9 @@ export class CopyController {
   }
 
   @Delete(':id')
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles(Role.ADMIN)
+  @ApiBearerAuth()
   @ApiOperation({ summary: 'Usuwanie egzemplarza z magazynu' })
   @ApiResponse({ status: 404, description: 'Egzemplarz nie istnieje' })
   remove(@Param('id', ParseIntPipe) id: number) {

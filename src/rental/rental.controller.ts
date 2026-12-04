@@ -7,12 +7,25 @@ import {
   Patch,
   Post,
   Query,
+  UseGuards,
 } from '@nestjs/common';
-import { ApiOperation, ApiQuery, ApiResponse, ApiTags } from '@nestjs/swagger';
-import { CreateRentalDto } from './dto/create-rental.dto';
+import {
+  ApiBearerAuth,
+  ApiOperation,
+  ApiQuery,
+  ApiResponse,
+  ApiTags
+} from '@nestjs/swagger';
+import { Role } from '@prisma/client';
+import { Roles } from '../auth/decorators/roles.decorator';
+import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
+import { RolesGuard } from '../auth/guards/roles.guard';import { CreateRentalDto } from './dto/create-rental.dto';
 import { RentalService } from './rental.service';
 
 @ApiTags('Rentals')
+@ApiBearerAuth()
+@UseGuards(JwtAuthGuard, RolesGuard)
+@Roles(Role.EMPLOYEE, Role.ADMIN)
 @Controller('rentals')
 export class RentalController {
   constructor(private readonly rentalService: RentalService) {}

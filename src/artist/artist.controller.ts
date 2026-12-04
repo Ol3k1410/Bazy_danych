@@ -8,8 +8,19 @@ import {
   Patch,
   Post,
   Query,
+  UseGuards,
 } from '@nestjs/common';
-import { ApiOperation, ApiQuery, ApiResponse, ApiTags } from '@nestjs/swagger';
+import {
+  ApiBearerAuth,
+  ApiOperation,
+  ApiQuery,
+  ApiResponse,
+  ApiTags
+} from '@nestjs/swagger';
+import { Role } from '@prisma/client';
+import { Roles } from '../auth/decorators/roles.decorator';
+import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
+import { RolesGuard } from '../auth/guards/roles.guard';
 import { ArtistService } from './artist.service';
 import { CreateArtistDto } from './dto/create-artist.dto';
 import { UpdateArtistDto } from './dto/update-artist.dto';
@@ -40,6 +51,9 @@ export class ArtistController {
   }
 
   @Post()
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles(Role.ADMIN)
+  @ApiBearerAuth()
   @ApiOperation({ summary: 'Dodawanie nowego artysty' })
   @ApiResponse({ status: 201, description: 'Artysta został utworzony' })
   create(@Body() dto: CreateArtistDto) {
@@ -47,6 +61,9 @@ export class ArtistController {
   }
 
   @Patch(':id')
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles(Role.ADMIN)
+  @ApiBearerAuth()
   @ApiOperation({ summary: 'Aktualizacja danych artysty' })
   @ApiResponse({ status: 404, description: 'Artysta nie istnieje' })
   update(@Param('id', ParseIntPipe) id: number, @Body() dto: UpdateArtistDto) {
@@ -54,6 +71,9 @@ export class ArtistController {
   }
 
   @Delete(':id')
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles(Role.ADMIN)
+  @ApiBearerAuth()
   @ApiOperation({ summary: 'Usuwanie artysty z bazy' })
   @ApiResponse({ status: 404, description: 'Artysta nie istnieje' })
   remove(@Param('id', ParseIntPipe) id: number) {

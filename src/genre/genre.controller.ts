@@ -8,9 +8,19 @@ import {
   Patch,
   Post,
   Query,
+  UseGuards,
 } from '@nestjs/common';
-import { ApiOperation, ApiQuery, ApiResponse, ApiTags } from '@nestjs/swagger';
-import { GenreService } from './genre.service';
+import {
+  ApiBearerAuth,
+  ApiOperation,
+  ApiQuery,
+  ApiResponse,
+  ApiTags
+} from '@nestjs/swagger';
+import { Role } from '@prisma/client';
+import { Roles } from '../auth/decorators/roles.decorator';
+import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
+import { RolesGuard } from '../auth/guards/roles.guard';import { GenreService } from './genre.service';
 import { CreateGenreDto } from './dto/create-genre.dto';
 import { UpdateGenreDto } from './dto/update-genre.dto';
 
@@ -38,6 +48,9 @@ export class GenreController {
   }
 
   @Post()
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles(Role.ADMIN)
+  @ApiBearerAuth()
   @ApiOperation({ summary: 'Dodawanie nowego gatunku' })
   @ApiResponse({ status: 201, description: 'Gatunek został utworzony' })
   create(@Body() dto: CreateGenreDto) {
@@ -45,6 +58,9 @@ export class GenreController {
   }
 
   @Patch(':id')
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles(Role.ADMIN)
+  @ApiBearerAuth()
   @ApiOperation({ summary: 'Aktualizacja danych gatunku' })
   @ApiResponse({ status: 404, description: 'Gatunek nie istnieje' })
   update(@Param('id', ParseIntPipe) id: number, @Body() dto: UpdateGenreDto) {
@@ -52,6 +68,9 @@ export class GenreController {
   }
 
   @Delete(':id')
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles(Role.ADMIN)
+  @ApiBearerAuth()
   @ApiOperation({ summary: 'Usuwanie gatunku z bazy' })
   @ApiResponse({ status: 404, description: 'Gatunek nie istnieje' })
   remove(@Param('id', ParseIntPipe) id: number) {
