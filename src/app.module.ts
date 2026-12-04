@@ -8,6 +8,7 @@ import { CopyModule } from './copy/copy.module';
 import { RentalModule } from './rental/rental.module';
 import { UserModule } from './user/user.module';
 import { AuthModule } from './auth/auth.module';
+import { ReleaseModule } from './release/release.module';
 
 @Module({
   imports: [
@@ -18,6 +19,7 @@ import { AuthModule } from './auth/auth.module';
     RentalModule,
     UserModule,
     AuthModule,
+    ReleaseModule,
   ],
   controllers: [AppController],
   providers: [AppService],
